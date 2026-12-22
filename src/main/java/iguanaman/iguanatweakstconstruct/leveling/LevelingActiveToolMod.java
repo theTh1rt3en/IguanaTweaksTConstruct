@@ -28,6 +28,13 @@ public class LevelingActiveToolMod extends ActiveToolMod {
             .asList(Material.leaves, Material.vine, Material.circuits, Material.glass, Material.piston, Material.snow);
 
     @Override
+    public void afterChisel(ItemStack stack, EntityPlayer player, boolean automated, boolean lastInBatch) {
+        if (player instanceof FakePlayer && !Config.allowFakePlayerLeveling) return;
+        // Hand carving earns XP per block. A machine earns it once, including a partial final batch.
+        if (!automated || lastInBatch) LevelingLogic.addXP(stack, player, 1);
+    }
+
+    @Override
     public boolean beforeBlockBreak(ToolCore tool, ItemStack stack, int x, int y, int z, EntityLivingBase entity) {
         if (!(entity instanceof EntityPlayer)) return false;
         // nope, you don't use an autonomous activator! Or you do, depending on your config...
